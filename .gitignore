@@ -50,3 +50,5 @@ dist/
 .logs/
 .evfevent/
 .trace-makei/
+.ci-deploy/
+.itest/

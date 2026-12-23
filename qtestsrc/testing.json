@@ -1,0 +1,24 @@
+{
+  "rpgunit": {
+    "rucrtrpg": {
+      "tgtCcsid": 297,
+      "dbgView": "*SOURCE",
+      "rpgPpOpt": "*LVL2",
+      "cOption": [
+        "*EVENTF"
+      ],
+      "bndSrvPgm": [
+        "*LIBL/AUDITLOG"
+      ]
+    },
+    "rucalltst": {
+      "order": "*API",
+      "libl": "*CURRENT",
+      "jobD": "*DFT",
+      "detail": "*BASIC",
+      "output": "*ALLWAYS",
+      "rclRsc": "*NO",
+      "onFailure": "*ABORT"
+    }
+  }
+}

@@ -56,6 +56,14 @@ makei build -e BUILDLIB=MYLIB -t AUDITLOG.SRVPGM
 
 The `trigger_program.rpgle` program and SQL scripts remain manual examples and are not part of the default build.
 
+### Continuous integration
+
+The [ci.yml](.github/workflows/ci.yml) workflow runs TOBi followed by `itest`/iRPGUnit on internal pull requests, pushes to `main`, and manual triggers. Pull requests from forks are ignored. The initial suite is in `qtestsrc/auditlog.test.rpgle` and does not require DB2 access.
+
+IBM i prerequisites: TOBi, RPGUNIT 6.0 or later, the ILE RPG compiler with SQL support, SSH access, IFS write authorities, and `CRTLIB`/`DLTLIB` authorities. In GitHub secrets, configure `IBMI_HOST`, `IBMI_USER`, `IBMI_SSH_PORT`, and `IBMI_PRIVATE_KEY` (recommended) or `IBMI_PASSWORD`.
+
+Each run uses a unique library and deletes it afterwards. Reports are added to the job summary and `.itest` logs are published as artifacts. Deployment uses an explicit file allowlist to exclude `.env` and `.git`.
+
 ## 🚀 Quick Start
 
 Two possible approaches: **manual** (in your code) or **automatic** (with triggers).

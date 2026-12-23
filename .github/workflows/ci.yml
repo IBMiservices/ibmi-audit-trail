@@ -1,0 +1,139 @@
+name: IBM i Build and Test
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: TOBi and iRPGUnit
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_DIRECTORY: builds/ibmi-audit-trail-${{ github.run_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install CLI tools
+        run: npm install --global @ibm/ibmi-ci@0.3.0 @ibm/itest@1.4.2
+
+      - name: Prepare deployment payload
+        run: |
+          rm -rf .ci-deploy
+          mkdir -p .ci-deploy
+          cp -a Rules.mk iproj.json dependencies.json core ref examples qtestsrc .ci-deploy/
+          test ! -e .ci-deploy/.env
+          test ! -e .ci-deploy/.git
+
+      - name: Set build library
+        run: |
+          echo "BUILD_LIBRARY=A${GITHUB_RUN_ID: -8}" >> "$GITHUB_ENV"
+
+      - name: Build with TOBi
+        run: |
+          env -i \
+            PATH="$PATH" \
+            HOME="$HOME" \
+            IBMI_HOST="$IBMI_HOST" \
+            IBMI_USER="$IBMI_USER" \
+            IBMI_SSH_PORT="$IBMI_SSH_PORT" \
+            IBMI_PASSWORD="$IBMI_PASSWORD" \
+            IBMI_PRIVATE_KEY="$IBMI_PRIVATE_KEY" \
+            BUILD_LIBRARY="$BUILD_LIBRARY" \
+            ici \
+              --lcwd .ci-deploy \
+              --rcwd "./${DEPLOY_DIRECTORY}" \
+              --push "." \
+              --ignore --cl "CRTLIB LIB(${BUILD_LIBRARY})" \
+              --cmd "/QOpenSys/pkgs/bin/makei build -e BUILDLIB=${BUILD_LIBRARY}"
+        env:
+          IBMI_HOST: ${{ secrets.IBMI_HOST }}
+          IBMI_USER: ${{ secrets.IBMI_USER }}
+          IBMI_SSH_PORT: ${{ secrets.IBMI_SSH_PORT }}
+          IBMI_PASSWORD: ${{ secrets.IBMI_PASSWORD }}
+          IBMI_PRIVATE_KEY: ${{ secrets.IBMI_PRIVATE_KEY }}
+
+      - name: Run iRPGUnit tests
+        id: test
+        continue-on-error: true
+        run: |
+          env -i \
+            PATH="$PATH" \
+            HOME="$HOME" \
+            IBMI_HOST="$IBMI_HOST" \
+            IBMI_USER="$IBMI_USER" \
+            IBMI_SSH_PORT="$IBMI_SSH_PORT" \
+            IBMI_PASSWORD="$IBMI_PASSWORD" \
+            IBMI_PRIVATE_KEY="$IBMI_PRIVATE_KEY" \
+            BUILD_LIBRARY="$BUILD_LIBRARY" \
+            itest \
+              --ld .ci-deploy \
+              --id "/home/${IBMI_USER}/${DEPLOY_DIRECTORY}" \
+              --ll "${BUILD_LIBRARY}" RPGUNIT \
+              --cl "${BUILD_LIBRARY}" \
+              --sr --tr --to --co
+        env:
+          IBMI_HOST: ${{ secrets.IBMI_HOST }}
+          IBMI_USER: ${{ secrets.IBMI_USER }}
+          IBMI_SSH_PORT: ${{ secrets.IBMI_SSH_PORT }}
+          IBMI_PASSWORD: ${{ secrets.IBMI_PASSWORD }}
+          IBMI_PRIVATE_KEY: ${{ secrets.IBMI_PRIVATE_KEY }}
+
+      - name: Publish test summary
+        if: always()
+        run: |
+          if [ -f .itest/summary-report.md ]; then
+            cat .itest/summary-report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No test summary was generated."
+          fi
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: itest-logs-${{ github.run_id }}
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+          path: .itest/
+
+      - name: Check test result
+        if: always() && steps.test.outcome == 'failure'
+        run: exit 1
+
+      - name: Clean up IBM i library
+        if: always()
+        run: |
+          if [ -z "${BUILD_LIBRARY:-}" ]; then
+            exit 0
+          fi
+          env -i \
+            PATH="$PATH" \
+            HOME="$HOME" \
+            IBMI_HOST="$IBMI_HOST" \
+            IBMI_USER="$IBMI_USER" \
+            IBMI_SSH_PORT="$IBMI_SSH_PORT" \
+            IBMI_PASSWORD="$IBMI_PASSWORD" \
+            IBMI_PRIVATE_KEY="$IBMI_PRIVATE_KEY" \
+            ici --ignore --cl "DLTLIB LIB(${BUILD_LIBRARY})"
+        env:
+          IBMI_HOST: ${{ secrets.IBMI_HOST }}
+          IBMI_USER: ${{ secrets.IBMI_USER }}
+          IBMI_SSH_PORT: ${{ secrets.IBMI_SSH_PORT }}
+          IBMI_PASSWORD: ${{ secrets.IBMI_PASSWORD }}
+          IBMI_PRIVATE_KEY: ${{ secrets.IBMI_PRIVATE_KEY }}
