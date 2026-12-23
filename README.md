@@ -35,8 +35,26 @@ Ajoutez dans votre `dependencies.json` :
 
 Puis installez :
 ```bash
-python .vscode-deps/install_deps.py
+python .vscode-deps/install_deps_v2.py
 ```
+
+## 🔨 Compilation avec TOBi
+
+Prérequis : TOBi installé sur IBM i, le compilateur ILE RPG avec support SQL et une bibliothèque de build existante. Les tâches VS Code utilisent la variable d’environnement `BUILDLIB` ; les actions Code for IBM i la définissent à partir de la bibliothèque courante.
+
+```bash
+makei build -e BUILDLIB=MYLIB
+```
+
+Cette commande construit le module et le programme de service `AUDITLOG`, puis le programme de démonstration `DEMO_AUDIT` dans `MYLIB`. La démo est liée directement à `AUDITLOG.SRVPGM` : aucun binding directory n’est nécessaire.
+
+Pour construire uniquement le service :
+
+```bash
+makei build -e BUILDLIB=MYLIB -t AUDITLOG.SRVPGM
+```
+
+Le programme `trigger_program.rpgle` et les scripts SQL restent des exemples manuels et ne font pas partie du build par défaut.
 
 ## 🚀 Utilisation rapide
 
@@ -213,21 +231,22 @@ CREATE INDEX AUDITLOG_USER_IDX ON AUDITLOG(USER_NAME);
 
 ```
 ibmi-audit-trail/
-├── core/                    # Code source RPGLE
-│   ├── auditlog.rpgle      # Module principal
-│   ├── auditlog_utils.rpgle # Utilitaires
-│   └── auditlog.bnd        # Binding directory
-├── ref/                     # Fichiers include
-│   └── auditlog.rpgleinc   # Prototypes et structures
-├── examples/                # Exemples d'utilisation
-│   ├── demo_audit.rpgle    # Programme de démonstration
-│   ├── triggers_example.sql # Exemples de triggers SQL
-│   └── trigger_program.rpgle # Programme de trigger système
-├── docs/                    # Documentation
-│   ├── API.md              # Référence API
-│   └── COMPLIANCE.md       # Guide conformité
-└── tests/                   # Tests unitaires
-    └── test_audit.rpgle    # Tests
+├── iproj.json                 # Configuration du projet TOBi
+├── Rules.mk                   # Arborescence du build
+├── core/
+│   ├── auditlog.sqlrpgle      # Module SQLRPGLE principal
+│   ├── auditlog.bnd           # Source de liaison du *SRVPGM
+│   └── Rules.mk               # Objets du service
+├── ref/
+│   └── auditlog.rpgleinc      # Prototypes et structures
+├── examples/
+│   ├── demo_audit.rpgle       # Programme de démonstration
+│   ├── trigger_program.rpgle  # Exemple manuel hors build par défaut
+│   ├── triggers_example.sql   # Exemples de triggers SQL
+│   └── Rules.mk               # Objets de démonstration
+└── docs/
+    ├── API.md                 # Référence API
+    └── COMPLIANCE.md          # Guide conformité
 ```
 
 ## 🔐 Conformité

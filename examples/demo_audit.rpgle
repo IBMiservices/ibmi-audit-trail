@@ -9,7 +9,6 @@
 ctl-opt dftactgrp(*NO) actgrp(*NEW);
 ctl-opt main(Main);
 ctl-opt option(*srcstmt: *nodebugio);
-ctl-opt bnddir('AUDITLOG');
 
 /include 'auditlog.rpgleinc'
 

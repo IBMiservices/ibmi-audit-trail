@@ -4,7 +4,7 @@
       "GLOBAL"
     ],
     "name": "Build all",
-    "command": "OPT=*EVENTF BUILDLIB=&CURLIB /QOpenSys/pkgs/bin/makei build",
+    "command": "BUILDLIB=&CURLIB /QOpenSys/pkgs/bin/makei build",
     "environment": "pase",
     "deployFirst": true,
     "postDownload": [
@@ -17,7 +17,7 @@
       "GLOBAL"
     ],
     "name": "Build current",
-    "command": "OPT=*EVENTF BUILDLIB=&CURLIB /QOpenSys/pkgs/bin/makei compile -f &BASENAME",
+    "command": "BUILDLIB=&CURLIB /QOpenSys/pkgs/bin/makei compile -f &BASENAME",
     "environment": "pase",
     "deployFirst": true,
     "postDownload": [

@@ -35,8 +35,26 @@ Add to your `dependencies.json`:
 
 Then install:
 ```bash
-python .vscode-deps/install_deps.py
+python .vscode-deps/install_deps_v2.py
 ```
+
+## 🔨 Building with TOBi
+
+Prerequisites: TOBi installed on IBM i, the ILE RPG compiler with SQL support, and an existing build library. VS Code tasks use the `BUILDLIB` environment variable; Code for IBM i actions derive it from the current library.
+
+```bash
+makei build -e BUILDLIB=MYLIB
+```
+
+This command builds the `AUDITLOG` module and service program, then the `DEMO_AUDIT` demonstration program in `MYLIB`. The demo is linked directly to `AUDITLOG.SRVPGM`; no binding directory is required.
+
+To build only the service:
+
+```bash
+makei build -e BUILDLIB=MYLIB -t AUDITLOG.SRVPGM
+```
+
+The `trigger_program.rpgle` program and SQL scripts remain manual examples and are not part of the default build.
 
 ## 🚀 Quick Start
 
@@ -213,21 +231,22 @@ CREATE INDEX AUDITLOG_USER_IDX ON AUDITLOG(USER_NAME);
 
 ```
 ibmi-audit-trail/
-├── core/                    # RPGLE source code
-│   ├── auditlog.rpgle      # Main module
-│   ├── auditlog_utils.rpgle # Utilities
-│   └── auditlog.bnd        # Binding directory
-├── ref/                     # Include files
-│   └── auditlog.rpgleinc   # Prototypes and structures
-├── examples/                # Usage examples
-│   ├── demo_audit.rpgle    # Demo program
-│   ├── triggers_example.sql # SQL trigger examples
-│   └── trigger_program.rpgle # System trigger program
-├── docs/                    # Documentation
-│   ├── API.md              # API Reference
-│   └── COMPLIANCE.md       # Compliance Guide
-└── tests/                   # Unit tests
-    └── test_audit.rpgle    # Tests
+├── iproj.json                 # TOBi project configuration
+├── Rules.mk                   # Build tree
+├── core/
+│   ├── auditlog.sqlrpgle      # Main SQLRPGLE module
+│   ├── auditlog.bnd           # *SRVPGM binder source
+│   └── Rules.mk               # Service objects
+├── ref/
+│   └── auditlog.rpgleinc      # Prototypes and structures
+├── examples/
+│   ├── demo_audit.rpgle       # Demonstration program
+│   ├── trigger_program.rpgle  # Manual example outside the default build
+│   ├── triggers_example.sql   # SQL trigger examples
+│   └── Rules.mk               # Demo objects
+└── docs/
+    ├── API.md                 # API reference
+    └── COMPLIANCE.md          # Compliance guide
 ```
 
 ## 🔐 Compliance

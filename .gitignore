@@ -46,3 +46,7 @@ desktop.ini
 # Build
 build/
 dist/
+.Rules.mk.build
+.logs/
+.evfevent/
+.trace-makei/

@@ -1,13 +1,14 @@
 {
-  "version": "0.2.0",
+  "version": "2.0.0",
   "tasks": [
     {
-      "label": "Build ibmi-audit-trail",
+      "label": "TOBi: Build project",
       "type": "shell",
-      "command": "gmake",
+      "command": "/QOpenSys/pkgs/bin/makei",
       "args": [
-        "-f",
-        "Rules.mk"
+        "build",
+        "-e",
+        "BUILDLIB=${env:BUILDLIB}"
       ],
       "problemMatcher": [],
       "group": {
@@ -16,24 +17,15 @@
       }
     },
     {
-      "label": "Build demo",
+      "label": "TOBi: Build demo",
       "type": "shell",
-      "command": "gmake",
+      "command": "/QOpenSys/pkgs/bin/makei",
       "args": [
-        "-f",
-        "Rules.mk",
-        "demo"
-      ],
-      "problemMatcher": []
-    },
-    {
-      "label": "Clean",
-      "type": "shell",
-      "command": "gmake",
-      "args": [
-        "-f",
-        "Rules.mk",
-        "clean"
+        "build",
+        "-e",
+        "BUILDLIB=${env:BUILDLIB}",
+        "-t",
+        "DEMO_AUDIT.PGM"
       ],
       "problemMatcher": []
     },
@@ -42,7 +34,7 @@
       "type": "shell",
       "command": "python",
       "args": [
-        "${workspaceFolder}/.vscode-deps/install_deps.py"
+        "${workspaceFolder}/.vscode-deps/install_deps_v2.py"
       ],
       "problemMatcher": []
     }
