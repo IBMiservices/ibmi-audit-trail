@@ -1,13 +1,16 @@
 {
   "version": "2.0.0",
-  "objlib": "&CURLIB",
-  "curlib": "&BUILDLIB",
-  "buildLibrary": "AUDITLOG",
-  "includePath": ["ref"],
-  "preUsrlibl": [],
-  "postUsrlibl": [],
-  "setIBMiEnvCmd": [],
+  "description": "Système d'audit automatique pour IBM i",
   "repository": "https://github.com/IBMiservices/ibmi-audit-trail",
   "license": "GPL-3.0",
-  "description": "Système d'audit automatique pour IBM i"
+  "includePath": ["ref"],
+  "objlib": "&BUILDLIB",
+  "curlib": "&BUILDLIB",
+  "tgtCcsid": "297",
+  "preUsrlibl": ["&BUILDLIB"],
+  "postUsrlibl": [],
+  "setIBMiEnvCmd": [],
+  "buildCommand": "/QOpenSys/pkgs/bin/makei build",
+  "buildObjectCommand": "/QOpenSys/pkgs/bin/makei build -t {object}",
+  "compileCommand": "/QOpenSys/pkgs/bin/makei compile -f {filename}"
 }

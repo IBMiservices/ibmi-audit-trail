@@ -2,7 +2,7 @@
 
 //==============================================================================
 // ibmi-audit-trail - Audit Log System
-// Fichier: auditlog.rpgle
+// Fichier: auditlog.sqlrpgle
 // Description: Module principal du système d'audit
 //==============================================================================
 

@@ -1,0 +1,2 @@
+DEMO_AUDIT.MODULE: demo_audit.rpgle auditlog.rpgleinc
+DEMO_AUDIT.PGM: DEMO_AUDIT.MODULE AUDITLOG.SRVPGM
