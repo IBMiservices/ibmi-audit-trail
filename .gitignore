@@ -52,3 +52,16 @@ dist/
 .trace-makei/
 .ci-deploy/
 .itest/
+
+# Secrets locaux
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+
+# Outillage local des agents
+.vibe/
+.agents/
+skills-lock.json
